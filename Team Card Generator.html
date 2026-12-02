@@ -246,7 +246,13 @@ function readShrink(file,maxW,maxH,type,q){return new Promise((res,rej)=>{const 
 
 const render=()=>{$('photo').src=S.photo||DEFPHOTO};
 
-async function setPhotoFromFile(f){S.photo=await readShrink(f,432,564,'image/jpeg',.85);render()}
+// ครอปรูปให้ตรงกับกรอบบนการ์ด (210x276, จัดชิดบน เหมือน object-fit:cover) ตั้งแต่ตอนอัพโหลด
+// เพื่อให้รูปที่ export เป็น PNG ตรงกับที่เห็นบนหน้าเว็บ (html2canvas ไม่รองรับ object-fit จึงเคยทำให้รูปถูกบีบ)
+function readCover(file,W,H,q){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0a0c0d';x.fillRect(0,0,W,H);
+  const k=Math.max(W/im.width,H/im.height),dw=im.width*k,dh=im.height*k;
+  x.imageSmoothingQuality='high';x.drawImage(im,(W-dw)/2,0,dw,dh);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(file)})}
+async function setPhotoFromFile(f){S.photo=await readCover(f,420,552,.92);render()}
 
 function setPhoto(d){S.photo=d||null;return render()}
 function getData(){return{name:$('name').value.trim(),pos:$('pos').value.trim(),eid:$('eid').value.trim(),qrx:$('qrx').value.trim(),l1:$('l1').value,l2:$('l2').value,l3:$('l3').value,photo:S.photo}}
