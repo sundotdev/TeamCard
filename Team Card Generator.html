@@ -35,7 +35,6 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .card *{box-sizing:border-box}
 .abs{position:absolute}
 .metal{background:linear-gradient(180deg,#fff 0%,#c9cdd1 45%,#7d838a 55%,#dfe3e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.exporting .metal{background:none;color:#d8dce0}
 .photo{left:294px;top:136px;width:216px;height:282px;padding:3px;background:linear-gradient(135deg,#00d2be,#c9cdd1);clip-path:polygon(0 0,100% 0,100% 90%,88% 100%,0 100%)}
 .photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;clip-path:polygon(0 0,100% 0,100% 90%,88% 100%,0 100%);background:#0a0c0d}
 .panel input[type=range]{accent-color:var(--acc)}
@@ -263,12 +262,60 @@ function scale(){
   document.querySelectorAll('.wrap').forEach(w=>w.style.setProperty('--s',s));update()}
 window.addEventListener('resize',scale);window.addEventListener('orientationchange',()=>setTimeout(scale,250));
 
-async function capture(id){
-  const el=$(id),old=el.style.transform;
-  document.body.classList.add('exporting');el.classList.add('exporting');el.style.transform='none';el.style.boxShadow='none';
-  try{const c=await html2canvas(el,{scale:2,backgroundColor:null,useCORS:true});
-    return await new Promise(r=>c.toBlob(r,'image/png'))}
-  finally{el.style.transform=old;el.style.boxShadow='';el.classList.remove('exporting');document.body.classList.remove('exporting')}}
+async function capture(id) {
+    const el = $(id);
+
+    const oldTransform = el.style.transform;
+    const oldBoxShadow = el.style.boxShadow;
+
+    try {
+        // รอ Font โหลดให้ครบ
+        if (document.fonts) {
+            await document.fonts.ready;
+        }
+
+        // รอรูปภาพโหลดเสร็จ
+        const images = Array.from(el.querySelectorAll('img'));
+
+        await Promise.all(images.map(img => {
+            if (img.complete) {
+                return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+            }
+
+            return new Promise(resolve => {
+                img.onload = resolve;
+                img.onerror = resolve;
+            });
+        }));
+
+        document.body.classList.add('exporting');
+        el.classList.add('exporting');
+
+        el.style.transform = 'none';
+        el.style.boxShadow = 'none';
+
+        const canvas = await html2canvas(el, {
+            scale: 3,
+            backgroundColor: null,
+            useCORS: true,
+            logging: false,
+            width: 540,
+            height: 856
+        });
+
+        return await new Promise(resolve => {
+            canvas.toBlob(resolve, 'image/png');
+        });
+
+    } finally {
+        el.style.transform = oldTransform;
+        el.style.boxShadow = oldBoxShadow;
+
+        el.classList.remove('exporting');
+        document.body.classList.remove('exporting');
+    }
+}
+  
 async function saveBlob(blob,filename){
   const d=window.claude&&await window.claude.use('downloads');
   if(d)await d.save({filename,data:blob});
