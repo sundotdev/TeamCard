@@ -413,7 +413,10 @@ $('mZip').onclick=async()=>{
 // A4 แนวนอน 4 คู่/แผ่น (2 คอลัมน์ x 2 แถว) พิมพ์ที่ 100% / Actual size (ห้าม Fit to page)
 const blobToJpeg=blob=>new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onerror=rej;
   im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.93))};im.src=u});
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    // ตัดภาพด้วยมุมโค้งเอง (รัศมี 30/540 ของความกว้างการ์ด) ทุกอย่างนอกกรอบบัตรจึงเป็นสีขาวแน่นอน ไม่ขึ้นกับ html2canvas
+    const w=c.width,h=c.height,rr=w*30/540;x.save();x.beginPath();x.moveTo(rr,0);x.arcTo(w,0,w,h,rr);x.arcTo(w,h,0,h,rr);x.arcTo(0,h,0,0,rr);x.arcTo(0,0,w,0,rr);x.closePath();x.clip();
+    x.drawImage(im,0,0);x.restore();URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.93))};im.src=u});
 $('mPdf').onclick=async()=>{
   if(!rows.length||!(window.jspdf&&window.jspdf.jsPDF)){say('mProg','ไม่มีข้อมูล หรือโหลด jsPDF ไม่ได้');return}
   $('mPdf').disabled=true;
