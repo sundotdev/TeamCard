@@ -105,7 +105,7 @@ input[type=text]{font-size:16px}
 /* ===== Landing gallery + Pokemon-style card viewer ===== */
 .hero{flex:none;min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px)}
 .stripes{top:54vh;bottom:auto;height:46vh}
-.gal{padding:20px clamp(16px,5vw,64px) 56px}
+.gal{padding:64px clamp(16px,5vw,64px) 56px}
 .gal-h small{letter-spacing:8px;color:#00d2be;font-weight:700;font-size:16px}
 .gal-h h2{margin:6px 0 0;font-size:clamp(34px,6vw,64px);line-height:1;font-style:italic;font-weight:800;text-transform:uppercase;color:#e8eaec}
 .gal-h p{margin:12px 0 26px;color:#aeb3b8;font:14px/1.6 "Noto Sans Thai",sans-serif;max-width:560px}
@@ -114,7 +114,7 @@ input[type=text]{font-size:16px}
 .gc:hover,.gc:focus-visible{transform:translateY(-8px) rotateX(4deg) scale(1.03);filter:drop-shadow(0 14px 18px rgba(0,210,190,.28))}
 .gc:focus-visible{outline:2px solid #00d2be;outline-offset:4px}
 .gcw{position:relative;width:100%;aspect-ratio:540/856;border-radius:10px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.5)}
-.gcw .card,.pk-face .card{position:absolute;left:0;top:0;box-shadow:none;pointer-events:none}
+.gcw .card,.pk-face .card{position:absolute;left:0;top:0;box-shadow:none;pointer-events:none;transform:scale(var(--gs,1))!important;transform-origin:0 0}
 .gcw:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%)}
 /* viewer */
 .pk-ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:radial-gradient(circle at 50% 40%,rgba(28,34,36,.985),rgba(4,6,7,.995));touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
@@ -136,7 +136,7 @@ input[type=text]{font-size:16px}
 .pk-glare{mix-blend-mode:screen;opacity:.4;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55) 0,rgba(0,210,190,.22) 28%,transparent 55%)}
 .pk-cap{color:#e8eaec;text-align:center;letter-spacing:4px;font-weight:700;font-size:18px;min-height:24px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-cap small{display:block;color:#6e747a;letter-spacing:2px;font:12px "Noto Sans Thai",sans-serif;margin-top:4px}
-@media(max-width:600px){.gal-h small{letter-spacing:4px;font-size:14px}.gal-h p{font-size:13px}.pk-ov{gap:12px;padding-bottom:70px}.pk-nav{top:auto;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));margin-top:0;width:52px;height:52px;line-height:52px}.pk-prev{left:calc(50% - 90px)}.pk-next{right:calc(50% - 90px)}.pk-cap{font-size:16px;letter-spacing:3px}}
+@media(max-width:600px){.gal-grid{grid-template-columns:minmax(0,360px);justify-content:center;gap:22px}.gal-h small{letter-spacing:4px;font-size:14px}.gal-h p{font-size:13px}.pk-ov{gap:12px;padding-bottom:70px}.pk-nav{top:auto;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));margin-top:0;width:52px;height:52px;line-height:52px}.pk-prev{left:calc(50% - 90px)}.pk-next{right:calc(50% - 90px)}.pk-cap{font-size:16px;letter-spacing:3px}}
 @media(prefers-reduced-motion:reduce){.pk-stage.pop{animation:none}.pk-flip{transition-duration:.01s}.gc{transition:none}}
 </style>
 </head>
@@ -519,10 +519,12 @@ function gCard(html,r,side){
   }
   return c;
 }
+function gfit(el,max,boxW,s){el.style.fontSize=max+'px';const r=document.createRange();r.selectNodeContents(el);
+  const nw=r.getBoundingClientRect().width/(s||1);if(nw>boxW)el.style.fontSize=Math.max(24,max*boxW/nw)+'px'}
 function gFit(c,side){ // ต้องเรียกตอนการ์ดแสดงอยู่บนหน้าจอ เพื่อวัดความกว้างข้อความ
-  if(!c||!c.offsetWidth)return;const k=q=>c.querySelector('[data-k='+q+']');
-  if(side==='f'){fit(k('vName'),70,468);fit(k('t1'),44,350);k('t2').style.fontSize=k('t1').style.fontSize}
-  else{fit(k('b1'),50,340);k('b2').style.fontSize=k('b1').style.fontSize}
+  if(!c||!c.offsetWidth)return;const k=q=>c.querySelector('[data-k='+q+']'),s=parseFloat(c.style.getPropertyValue('--gs'))||1;
+  if(side==='f'){gfit(k('vName'),70,468,s);gfit(k('t1'),44,350,s);k('t2').style.fontSize=k('t1').style.fontSize}
+  else{gfit(k('b1'),50,340,s);k('b2').style.fontSize=k('b1').style.fontSize}
 }
 function renderGal(){
   const g=$('galGrid');g.innerHTML='';
@@ -535,7 +537,7 @@ function renderGal(){
 function layoutGal(){
   const g=$('galGrid'),cell=g.querySelector('.gcw');if(!cell||!cell.clientWidth)return;
   const s=cell.clientWidth/540;
-  g.querySelectorAll('.card').forEach(c=>{c.style.setProperty('--s',s);gFit(c,'f')});
+  g.querySelectorAll('.card').forEach(c=>{c.style.setProperty('--gs',s);gFit(c,'f')});
 }
 if(window.ResizeObserver){let t;new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(layoutGal)}).observe($('galGrid'))}
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(layoutGal);
@@ -562,7 +564,7 @@ function pkBuild(){
   const r=rowsG[pk.i],s=pkScale(),st=pk.st;
   st.style.width=540*s+'px';st.style.height=856*s+'px';st.style.setProperty('--s',s);
   [['pkF','f'],['pkB','b']].forEach(([id,side])=>{const f=$(id),old=f.querySelector('.card');if(old)old.remove();
-    const c=gCard(side==='f'?gTpl.f:gTpl.b,r,side);c.style.setProperty('--s',s);f.insertBefore(c,f.firstChild);gFit(c,side)});
+    const c=gCard(side==='f'?gTpl.f:gTpl.b,r,side);c.style.setProperty('--gs',s);f.insertBefore(c,f.firstChild);gFit(c,side)});
   $('pkCap').innerHTML=esc(r.name||'')+'<small>'+esc(r.pos||'')+' · NO. '+esc(r.eid||'')+' &nbsp;·&nbsp; '+(pk.i+1)+' / '+rowsG.length+'</small>';
 }
 function pkLoop(t){
