@@ -59,6 +59,20 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .stats span{color:#00d2be;display:block;font-size:34px;letter-spacing:1px}
 .disc{padding:0 clamp(16px,5vw,64px) 18px;font:11px "Noto Sans Thai",sans-serif;color:#6e747a}
 .hidden{display:none!important}
+.mgr{max-width:none;margin:0;padding:24px 16px;background:var(--bg);position:relative;z-index:1;min-height:100vh}
+.mgr>.in{max-width:1280px;margin:0 auto}
+.mgr .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.mgr .bar h1{margin:0 auto 0 0}
+.mgr .bar .btn,.small{width:auto;display:inline-block;margin:0;padding:9px 14px}
+.small{padding:5px 10px!important;font-size:12px;margin:2px 4px 2px 0!important}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.mgr table{width:100%;border-collapse:collapse}
+.mgr th,.mgr td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle;white-space:nowrap}
+.mgr th{color:var(--mut);font-weight:600}
+.mgr td img{width:40px;height:52px;object-fit:cover;border-radius:4px;display:block;background:#1c2224}
+.login{max-width:360px;margin:80px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;text-align:center}
+.login h1{margin-bottom:8px}
+#appv.exp{position:fixed;left:0;top:0;width:1280px;z-index:-1}
 </style>
 </head>
 <body style="margin:0">
@@ -71,7 +85,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px}
     <p>สร้างบัตรสมาชิกทีมสไตล์ Collector Card ของคุณเอง ใส่รูป ชื่อ ตำแหน่ง และรหัสพนักงาน พร้อม Barcode และ QR Code ในไม่กี่วินาที</p>
     <div><a class="cta" id="cta"><span>Create Your Team Card</span></a></div>
   </div>
-  <div class="disc">โปรเจกต์ของแฟนคลับ ไม่ใช่เว็บไซต์ทางการ และไม่เกี่ยวข้องกับทีมหรือแบรนด์ใดๆ</div>
+  <div class="disc">โปรเจกต์ของแฟนคลับ ไม่ใช่เว็บไซต์ทางการ และไม่เกี่ยวข้องกับทีมหรือแบรนด์ใดๆ · <a href="#manager" style="color:#6e747a">Manager</a></div>
 </section>
 <div class="app hidden" id="appv">
   <aside class="panel">
@@ -107,6 +121,8 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px}
       <button class="btn pri" id="dlB">โหลดหน้า Back</button>
     </div>
     
+  <button class="btn pri" id="save" style="margin-top:14px">💾 Save (ส่งข้อมูลให้ Manager)</button>
+    <div class="hint" id="saveMsg"></div>
   </aside>
 
   <main class="stage" id="stage">
@@ -166,6 +182,29 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px}
   </main>
 </div>
 
+<div class="mgr hidden" id="mgr"><div class="in">
+  <a href="#" id="mhome" style="font-size:13px;color:var(--mut);text-decoration:none">← หน้าหลัก</a>
+  <div class="login" id="mLogin">
+    <h1>Manager</h1>
+    <div class="hint" style="margin:0 0 16px">เข้าสู่ระบบด้วยบัญชี Google ของผู้ดูแล</div>
+    <button class="btn pri" id="gIn">Sign in with Google</button>
+    <div class="hint" id="mMsg"></div>
+  </div>
+  <div id="mMain" class="hidden">
+    <div class="bar">
+      <h1>Manager · <span id="mCount">0</span> บัตร</h1>
+      <span class="hint" id="mUser"></span>
+      <button class="btn" id="mRef">รีเฟรช</button>
+      <button class="btn" id="mCsv">Export CSV</button>
+      <button class="btn" id="mJson">Export JSON</button>
+      <button class="btn pri" id="mZip">Export ZIP (PNG ทุกใบ)</button>
+      <button class="btn" id="gOut">Sign out</button>
+    </div>
+    <div class="hint" id="mProg" style="margin-bottom:10px"></div>
+    <div class="tbl"><table><thead><tr><th>#</th><th>รูป</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>รหัส</th><th>บันทึกเมื่อ</th><th>จัดการ</th></tr></thead><tbody id="mBody"></tbody></table></div>
+  </div>
+</div></div>
+
 <script>
 const $=id=>document.getElementById(id);
 const up=s=>s.toUpperCase();
@@ -187,15 +226,22 @@ function update(){
 ['name','pos','eid','qrx','l1','l2','l3'].forEach(i=>$(i).addEventListener('input',update));
 function bgMode(on){const c=$('back');c.style.backgroundImage=on?'url('+on+')':'';c.style.backgroundSize='cover';c.style.backgroundPosition='center';
   [...c.children].forEach(el=>{if(el.id!=='qrbox')el.style.display=on?'none':(el.id==='logo'?(($('logo').src&&$('logo').dataset.on)?'block':'none'):'')})}
+const S={photo:null,logo:null,bg:null},DEFPHOTO=$('photo').src;
+function readShrink(file,maxW,maxH,type,q){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,maxW/im.width,maxH/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL(type,q))};im.src=r.result};r.readAsDataURL(file)})}
+function setPhoto(d){S.photo=d||null;$('photo').src=d||DEFPHOTO}
+function setLogo(d){S.logo=d||null;const l=$('logo');if(d){l.src=d;l.dataset.on=1;l.style.display='block';$('gshape').style.display='none'}else{l.removeAttribute('src');delete l.dataset.on;l.style.display='none';$('gshape').style.display=''}}
+function setBg(d){S.bg=d||null;bgMode(d||null)}
+function getData(){return{name:$('name').value.trim(),pos:$('pos').value.trim(),eid:$('eid').value.trim(),qrx:$('qrx').value.trim(),l1:$('l1').value,l2:$('l2').value,l3:$('l3').value,logoSize:+$('lsz').value,logoY:+$('lpy').value,photo:S.photo,logo:S.logo,bg:S.bg}}
+function applyData(d){['name','pos','eid','qrx','l1','l2','l3'].forEach(k=>$(k).value=d[k]||'');$('lsz').value=d.logoSize||300;$('lpy').value=d.logoY||270;placeLogo();setPhoto(d.photo);setLogo(d.logo);setBg(d.bg);update()}
 $('bpick').onclick=()=>$('bfile').click();
-$('bfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bgMode(r.result);r.readAsDataURL(f)};
-$('bclr').onclick=()=>{bgMode(null);$('bfile').value=''};
+$('bfile').onchange=async e=>{const f=e.target.files[0];if(f)setBg(await readShrink(f,810,1284,'image/jpeg',.78))};
+$('bclr').onclick=()=>{setBg(null);$('bfile').value=''};
 function placeLogo(){const z=+$('lsz').value,y=+$('lpy').value,l=$('logo');$('lsv').textContent=z;l.style.width=l.style.height=z+'px';l.style.left=(270-z/2)+'px';l.style.top=(y-z/2)+'px'}
 $('lsz').oninput=$('lpy').oninput=placeLogo;placeLogo();
 $('lpick').onclick=()=>$('lfile').click();
-$('lfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('logo').src=r.result;$('logo').dataset.on=1;$('logo').style.display='block';$('gshape').style.display='none'};r.readAsDataURL(f)};
+$('lfile').onchange=async e=>{const f=e.target.files[0];if(f)setLogo(await readShrink(f,500,500,'image/png'))};
 $('pick').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>$('photo').src=r.result;r.readAsDataURL(f)};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)setPhoto(await readShrink(f,432,564,'image/jpeg',.85))};
 
 function scale(){const avail=Math.min(window.innerWidth-32, (window.innerWidth>860? (window.innerWidth-32-320-24-24)/2:window.innerWidth-32));
   const s=Math.min(1,Math.max(.4,avail/540));document.documentElement.style.setProperty('--s',s);
@@ -203,23 +249,128 @@ function scale(){const avail=Math.min(window.innerWidth-32, (window.innerWidth>8
   document.querySelectorAll('.wrap').forEach(w=>w.style.setProperty('--s',s));update()}
 window.addEventListener('resize',scale);
 
-async function dl(id,name){
-  const el=$(id);const wrap=el.parentElement;const old=el.style.transform;
+async function capture(id){
+  const el=$(id),old=el.style.transform;
   document.body.classList.add('exporting');el.classList.add('exporting');el.style.transform='none';el.style.boxShadow='none';
   try{const c=await html2canvas(el,{scale:2,backgroundColor:null,useCORS:true});
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
-    const d=window.claude&&await window.claude.use('downloads');
-    if(d)await d.save({filename:name+'.png',data:blob});
-    else{const a=document.createElement('a');a.download=name+'.png';a.href=URL.createObjectURL(blob);a.click()}}
-  catch(e){console.error(e);alert('บันทึกไม่สำเร็จ: '+(e&&e.message||e))}
+    return await new Promise(r=>c.toBlob(r,'image/png'))}
   finally{el.style.transform=old;el.style.boxShadow='';el.classList.remove('exporting');document.body.classList.remove('exporting')}}
+async function saveBlob(blob,filename){
+  const d=window.claude&&await window.claude.use('downloads');
+  if(d)await d.save({filename,data:blob});
+  else{const a=document.createElement('a');a.download=filename;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}
+async function dl(id,name){try{await saveBlob(await capture(id),name+'.png')}catch(e){console.error(e);alert('บันทึกไม่สำเร็จ: '+(e&&e.message||e))}}
+// render the editor off-screen (behind the manager) so cards can be captured from the Manager page
+async function withEditor(fn){
+  const a=$('appv'),was=a.classList.contains('hidden'),snap=getData();
+  if(was){a.classList.remove('hidden');a.classList.add('exp');scale()}
+  try{await (document.fonts&&document.fonts.ready);return await fn()}
+  finally{applyData(snap);if(was){a.classList.add('hidden');a.classList.remove('exp')}}}
+window.cardApp={getData,applyData,capture,saveBlob,withEditor,scale,update};
 $('dlF').onclick=()=>dl('front','card-front-'+($('eid').value||'id'));
 $('dlB').onclick=()=>dl('back','card-back-'+($('eid').value||'id'));
-function route(){const g=location.hash==='#create';$('land').classList.toggle('hidden',g);$('appv').classList.toggle('hidden',!g);window.scrollTo(0,0);if(g)scale()}
-$('menu').onclick=$('cta').onclick=()=>{location.hash='create'};$('home').onclick=e=>{e.preventDefault();location.hash=''};
+function route(){const g=location.hash==='#create',m=location.hash==='#manager';
+  $('land').classList.toggle('hidden',g||m);$('appv').classList.toggle('hidden',!g);$('mgr').classList.toggle('hidden',!m);
+  window.scrollTo(0,0);if(g)scale();if(m)window.dispatchEvent(new Event('mgr-open'))}
+$('menu').onclick=$('cta').onclick=()=>{location.hash='create'};$('home').onclick=$('mhome').onclick=e=>{e.preventDefault();location.hash=''};
 window.addEventListener('hashchange',route);route();
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(scale);
 scale();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="module">
+/* ===== ตั้งค่า (ดู SETUP.md) ===== */
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyDE598Kz0PJeBpVsfA5_NnCAijKa0SYXUQ",
+  authDomain: "teamcardgenerator-9b6d7.firebaseapp.com",
+  projectId: "teamcardgenerator-9b6d7",
+  storageBucket: "teamcardgenerator-9b6d7.firebasestorage.app",
+  messagingSenderId: "823759368372",
+  appId: "1:823759368372:web:e36ed40ea048add03aa7e1",
+  measurementId: "G-0QBEM7D1MW"
+};
+const ADMIN_EMAILS=["sunjidevx@gmail.com"]; // อีเมล Google ของผู้ดูแล (ต้องตรงกับใน firestore.rules)
+/* ================================= */
+const $=id=>document.getElementById(id),V='10.12.2',U='https://www.gstatic.com/firebasejs/'+V+'/';
+const configured=FIREBASE_CONFIG.apiKey!=='YOUR_API_KEY';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fb,db,auth,rows=[];
+const say=(id,m)=>$(id).textContent=m;
+async function init(){
+  if(!configured){say('saveMsg','⚠ ยังไม่ได้ตั้งค่า Firebase (ดู SETUP.md)');say('mMsg','⚠ ยังไม่ได้ตั้งค่า Firebase (ดู SETUP.md)');return}
+  try{
+    const [app,fs,au]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-firestore.js'),import(U+'firebase-auth.js')]);
+    fb={...fs,...au};const a=app.initializeApp(FIREBASE_CONFIG);db=fb.getFirestore(a);auth=fb.getAuth(a);
+    fb.onAuthStateChanged(auth,onUser);
+  }catch(e){console.error(e);say('saveMsg','โหลด Firebase ไม่สำเร็จ');say('mMsg','โหลด Firebase ไม่สำเร็จ')}
+}
+/* ---------- Save ---------- */
+$('save').onclick=async()=>{
+  if(!db){say('saveMsg',configured?'ยังเชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง':'⚠ ยังไม่ได้ตั้งค่า Firebase');return}
+  const d=cardApp.getData();
+  if(!d.name||!d.eid){say('saveMsg','กรุณากรอกชื่อและรหัสพนักงาน');return}
+  if(JSON.stringify(d).length>900000){say('saveMsg','รูปใหญ่เกินไป กรุณาใช้รูปที่เล็กลง');return}
+  $('save').disabled=true;say('saveMsg','กำลังบันทึก…');
+  try{await fb.addDoc(fb.collection(db,'cards'),{...d,createdAt:fb.serverTimestamp()});say('saveMsg','✓ บันทึกแล้ว')}
+  catch(e){console.error(e);say('saveMsg','บันทึกไม่สำเร็จ: '+(e.code||e.message))}
+  finally{$('save').disabled=false}
+};
+/* ---------- Manager ---------- */
+const isAdmin=u=>u&&u.email&&u.emailVerified&&ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(u.email.toLowerCase());
+function onUser(u){
+  const ok=isAdmin(u);
+  $('mLogin').classList.toggle('hidden',!!ok);$('mMain').classList.toggle('hidden',!ok);
+  if(u&&!ok){say('mMsg','บัญชี '+u.email+' ไม่มีสิทธิ์เข้าถึง');$('gIn').textContent='เปลี่ยนบัญชี'}
+  else{say('mMsg','');$('gIn').textContent='Sign in with Google'}
+  if(ok){say('mUser',u.email);load()}
+}
+$('gIn').onclick=async()=>{if(!auth)return;try{if(auth.currentUser)await fb.signOut(auth);await fb.signInWithPopup(auth,new fb.GoogleAuthProvider())}catch(e){say('mMsg','เข้าสู่ระบบไม่สำเร็จ: '+(e.code||e.message))}};
+$('gOut').onclick=()=>auth&&fb.signOut(auth);
+window.addEventListener('mgr-open',()=>{if(isAdmin(auth&&auth.currentUser))load()});
+async function load(){
+  say('mProg','กำลังโหลด…');
+  try{const s=await fb.getDocs(fb.query(fb.collection(db,'cards'),fb.orderBy('createdAt','desc')));
+    rows=s.docs.map(x=>({id:x.id,...x.data()}));render();say('mProg','')}
+  catch(e){console.error(e);say('mProg','โหลดไม่สำเร็จ: '+(e.code||e.message))}
+}
+const when=r=>r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleString('th-TH'):'';
+function render(){
+  $('mCount').textContent=rows.length;
+  $('mBody').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.photo?`<img src="${esc(r.photo)}" alt="">`:''}</td><td>${esc(r.name)}</td><td>${esc(r.pos)}</td><td>${esc(r.eid)}</td><td>${esc(when(r))}</td><td>
+    <button class="btn small" data-a="open" data-i="${i}">เปิดแก้ไข</button><button class="btn small" data-a="f" data-i="${i}">PNG Front</button><button class="btn small" data-a="b" data-i="${i}">PNG Back</button><button class="btn small" data-a="del" data-i="${i}">ลบ</button></td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--mut)">ยังไม่มีข้อมูล</td></tr>';
+}
+const safe=s=>String(s||'').replace(/[^\w฀-๿.-]+/g,'_').slice(0,40);
+$('mBody').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const r=rows[+b.dataset.i],a=b.dataset.a;
+  try{
+    if(a==='open'){cardApp.applyData(r);location.hash='create'}
+    else if(a==='del'){if(confirm('ลบบัตรของ '+r.name+' ?')){await fb.deleteDoc(fb.doc(db,'cards',r.id));await load()}}
+    else await cardApp.withEditor(async()=>{cardApp.applyData(r);const id=a==='f'?'front':'back';await cardApp.saveBlob(await cardApp.capture(id),`${safe(r.eid)}-${safe(r.name)}-${id}.png`)});
+  }catch(err){console.error(err);alert('ไม่สำเร็จ: '+(err.code||err.message))}
+};
+$('mRef').onclick=load;
+const dlText=(txt,name,type)=>cardApp.saveBlob(new Blob([txt],{type}),name);
+$('mCsv').onclick=()=>{
+  const cols=['id','eid','name','pos','l1','l2','l3','qrx','createdAt'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=[cols.join(',')].concat(rows.map(r=>cols.map(c=>q(c==='createdAt'?when(r):r[c])).join(','))).join('\r\n');
+  dlText('﻿'+csv,'team-cards.csv','text/csv;charset=utf-8');
+};
+$('mJson').onclick=()=>dlText(JSON.stringify(rows.map(r=>({...r,createdAt:r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toISOString():null})),null,1),'team-cards.json','application/json');
+$('mZip').onclick=async()=>{
+  if(!rows.length||typeof JSZip==='undefined'){say('mProg','ไม่มีข้อมูล หรือโหลด JSZip ไม่ได้');return}
+  $('mZip').disabled=true;
+  try{const zip=new JSZip();
+    await cardApp.withEditor(async()=>{for(let i=0;i<rows.length;i++){
+      say('mProg',`กำลังสร้างบัตร ${i+1}/${rows.length}…`);const r=rows[i];cardApp.applyData(r);
+      await new Promise(x=>setTimeout(x,60));
+      const base=`${String(i+1).padStart(3,'0')}-${safe(r.eid)}-${safe(r.name)}`;
+      zip.file(base+'-front.png',await cardApp.capture('front'));zip.file(base+'-back.png',await cardApp.capture('back'))}});
+    await cardApp.saveBlob(await zip.generateAsync({type:'blob'}),'team-cards.zip');say('mProg','เสร็จแล้ว ✓')}
+  catch(e){console.error(e);say('mProg','ไม่สำเร็จ: '+e.message)}
+  finally{$('mZip').disabled=false}
+};
+init();
 </script>
 <style media="print">.panel{display:none}.app{display:block;padding:0}.stage{gap:0}.wrap{page-break-after:always}body{background:#fff}.card{box-shadow:none}</style>
 </body>
