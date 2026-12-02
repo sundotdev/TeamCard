@@ -109,7 +109,7 @@ input[type=text]{font-size:16px}
 .gal-h small{letter-spacing:8px;color:#00d2be;font-weight:700;font-size:16px}
 .gal-h h2{margin:6px 0 0;font-size:clamp(34px,6vw,64px);line-height:1;font-style:italic;font-weight:800;text-transform:uppercase;color:#e8eaec}
 .gal-h p{margin:12px 0 26px;color:#aeb3b8;font:14px/1.6 "Noto Sans Thai",sans-serif;max-width:560px}
-.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,220px));gap:clamp(14px,2.4vw,28px);justify-content:start;perspective:900px}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:clamp(12px,2.4vw,28px);max-width:1400px;perspective:900px}
 .gc{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s;border-radius:14px}
 .gc:hover,.gc:focus-visible{transform:translateY(-8px) rotateX(4deg) scale(1.03);filter:drop-shadow(0 14px 18px rgba(0,210,190,.28))}
 .gc:focus-visible{outline:2px solid #00d2be;outline-offset:4px}
@@ -136,7 +136,7 @@ input[type=text]{font-size:16px}
 .pk-glare{mix-blend-mode:screen;opacity:.4;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55) 0,rgba(0,210,190,.22) 28%,transparent 55%)}
 .pk-cap{color:#e8eaec;text-align:center;letter-spacing:4px;font-weight:700;font-size:18px;min-height:24px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-cap small{display:block;color:#6e747a;letter-spacing:2px;font:12px "Noto Sans Thai",sans-serif;margin-top:4px}
-@media(max-width:600px){.gal-h small{letter-spacing:4px}.pk-nav{width:40px;height:40px;font-size:22px;line-height:40px;margin-top:-20px;background:rgba(0,0,0,.35)}}
+@media(max-width:600px){.gal-h small{letter-spacing:4px;font-size:14px}.gal-h p{font-size:13px}.pk-ov{gap:12px;padding-bottom:70px}.pk-nav{top:auto;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));margin-top:0;width:52px;height:52px;line-height:52px}.pk-prev{left:calc(50% - 90px)}.pk-next{right:calc(50% - 90px)}.pk-cap{font-size:16px;letter-spacing:3px}}
 @media(prefers-reduced-motion:reduce){.pk-stage.pop{animation:none}.pk-flip{transition-duration:.01s}.gc{transition:none}}
 </style>
 </head>
@@ -151,7 +151,7 @@ input[type=text]{font-size:16px}
     <div><a class="cta" id="cta"><span>Create Your Team Card</span></a></div>
   </div>
   <section class="gal hidden" id="gal">
-    <div class="gal-h"><small>COLLECTOR CARDS</small><h2>Team Gallery</h2><p>แตะการ์ดเพื่อดูแบบเต็ม ขยับเมาส์หรือลากนิ้วเพื่อดูเอฟเฟกต์โฮโลแกรม แตะที่การ์ดอีกครั้งเพื่อพลิกดูด้านหลัง</p></div>
+    <div class="gal-h"><small>COLLECTOR CARDS</small><h2>Team Gallery</h2><p>แตะการ์ดเพื่อดูแบบเต็ม ขยับเมาส์ ลากนิ้ว หรือเอียงมือถือเพื่อดูเอฟเฟกต์โฮโลแกรม แตะที่การ์ดอีกครั้งเพื่อพลิกดูด้านหลัง</p></div>
     <div class="gal-grid" id="galGrid"></div>
   </section>
   <div class="disc">โปรเจกต์ของแฟนคลับ ไม่ใช่เว็บไซต์ทางการ และไม่เกี่ยวข้องกับทีมหรือแบรนด์ใดๆ · <a href="#manager" style="color:#6e747a">Manager</a></div>
@@ -550,9 +550,9 @@ async function loadGallery(){
 window.addEventListener('hashchange',()=>{if(location.hash==='#create'||location.hash==='#manager')return;
   if(galDirty)loadGallery();else requestAnimationFrame(layoutGal)});
 /* viewer */
-const pk={ov:$('pkOv'),st:$('pkStage'),fl:$('pkFlip'),i:0,flipped:false,hov:false,raf:0,t0:0,down:null};
+const pk={ov:$('pkOv'),st:$('pkStage'),fl:$('pkFlip'),gy:-1e9,i:0,flipped:false,hov:false,raf:0,t0:0,down:null};
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-function pkScale(){return Math.min(Math.min(innerWidth*.84,440),innerHeight*.72*540/856)/540}
+function pkScale(){const mob=innerWidth<=600,hMax=innerHeight*(mob?.62:.72);return Math.min(Math.min(innerWidth*(mob?.86:.84),440),hMax*540/856)/540}
 function pkFx(x,y){x=Math.max(-.1,Math.min(1.1,x));y=Math.max(-.1,Math.min(1.1,y));const st=pk.st.style;
   st.setProperty('--mx',(x*100)+'%');st.setProperty('--my',(y*100)+'%');
   st.setProperty('--rx',((.5-y)*26)+'deg');st.setProperty('--ry',((x-.5)*30)+'deg');
@@ -567,9 +567,15 @@ function pkBuild(){
 }
 function pkLoop(t){
   if(pk.ov.classList.contains('hidden'))return;
-  if(!pk.hov&&!reduce){const k=(t-pk.t0)/1000;pkFx(.5+.3*Math.sin(k*1.2),.5+.24*Math.cos(k*.95))}
+  if(!pk.hov&&!reduce&&t-pk.gy>700){const k=(t-pk.t0)/1000;pkFx(.5+.3*Math.sin(k*1.2),.5+.24*Math.cos(k*.95))}
   pk.raf=requestAnimationFrame(pkLoop)}
+function pkGyro(){ // มือถือ: เอียงเครื่องเพื่อให้การ์ดเอียงตาม (iOS ต้องขอสิทธิ์จากการแตะ)
+  try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function'&&!pk.gAsked){pk.gAsked=true;D.requestPermission().catch(()=>{})}}catch(e){}}
+window.addEventListener('deviceorientation',e=>{
+  if(pk.ov.classList.contains('hidden')||pk.down||e.gamma==null||e.beta==null)return;
+  pk.gy=performance.now();pkFx(.5+Math.max(-30,Math.min(30,e.gamma))/60,.5+Math.max(-30,Math.min(30,e.beta-50))/60)});
 function pkOpen(i){
+  pkGyro();
   pk.i=(i+rowsG.length)%rowsG.length;pk.ov.classList.remove('hidden');document.body.style.overflow='hidden';
   pk.fl.style.transition='none';pkFlip(false);void pk.fl.offsetWidth;pk.fl.style.transition='';
   pkBuild();pk.st.classList.remove('pop');void pk.st.offsetWidth;pk.st.classList.add('pop');
