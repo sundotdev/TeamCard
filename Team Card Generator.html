@@ -227,6 +227,7 @@ input[type=text]{font-size:16px}
       <button class="btn" id="mCsv">Export CSV</button>
       <button class="btn" id="mJson">Export JSON</button>
       <button class="btn pri" id="mZip">Export ZIP (PNG ทุกใบ)</button>
+      <button class="btn pri" id="mPdf">Export PDF (พิมพ์ตัด หน้า-หลังติดกัน)</button>
       <button class="btn" id="gOut">Sign out</button>
     </div>
     <div class="hint" id="mProg" style="margin-bottom:10px"></div>
@@ -316,6 +317,7 @@ scale();
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
 /* ===== ตั้งค่า (ดู SETUP.md) ===== */
 const FIREBASE_CONFIG={
@@ -406,6 +408,39 @@ $('mZip').onclick=async()=>{
     await cardApp.saveBlob(await zip.generateAsync({type:'blob'}),'team-cards.zip');say('mProg','เสร็จแล้ว ✓')}
   catch(e){console.error(e);say('mProg','ไม่สำเร็จ: '+e.message)}
   finally{$('mZip').disabled=false}
+};
+// ---- Export PDF: หน้า-หลังอยู่แผ่นเดียวกัน ขนาดจริง 54x85.6 มม. วางติดกัน พับกลาง/ตัดง่าย ----
+// A4 แนวนอน 4 คู่/แผ่น (2 คอลัมน์ x 2 แถว) พิมพ์ที่ 100% / Actual size (ห้าม Fit to page)
+const blobToJpeg=blob=>new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onerror=rej;
+  im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+    x.fillStyle='#090b0c';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.93))};im.src=u});
+$('mPdf').onclick=async()=>{
+  if(!rows.length||!(window.jspdf&&window.jspdf.jsPDF)){say('mProg','ไม่มีข้อมูล หรือโหลด jsPDF ไม่ได้');return}
+  $('mPdf').disabled=true;
+  try{
+    const {jsPDF}=window.jspdf,CW=54,CH=85.6,BL=1,GX=10,GY=10,PW=297,PH=210,COLS=2,ROWS=2,PER=COLS*ROWS;
+    const mx=(PW-(COLS*CW*2+(COLS-1)*GX))/2,my=(PH-(ROWS*CH+(ROWS-1)*GY))/2;
+    const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+    await cardApp.withEditor(async()=>{for(let i=0;i<rows.length;i++){
+      say('mProg',`กำลังสร้างบัตร ${i+1}/${rows.length}…`);const r=rows[i];await cardApp.applyData(r);
+      await new Promise(x=>setTimeout(x,60));
+      const fr=await blobToJpeg(await cardApp.capture('front')),bk=await blobToJpeg(await cardApp.capture('back'));
+      const k=i%PER;if(i>0&&k===0)pdf.addPage();
+      const x0=mx+(k%COLS)*(CW*2+GX),y0=my+Math.floor(k/COLS)*(CH+GY);
+      // พื้นหลังสีเข้มเผื่อตัด (bleed) กันขอบขาว แล้ววางภาพหน้า-หลังติดกัน
+      pdf.setFillColor(9,11,12);pdf.rect(x0-BL,y0-BL,CW*2+BL*2,CH+BL*2,'F');
+      pdf.addImage(fr,'JPEG',x0,y0,CW,CH);pdf.addImage(bk,'JPEG',x0+CW,y0,CW,CH);
+      // crop marks นอกขอบ + เส้นพับกลาง
+      pdf.setDrawColor(0);pdf.setLineWidth(.15);pdf.setLineDashPattern([],0);
+      const m=3,o=BL+1,xr=x0+CW*2,yb=y0+CH;
+      [[x0,y0,-1,-1],[xr,y0,1,-1],[x0,yb,-1,1],[xr,yb,1,1]].forEach(([px,py,dx,dy])=>{
+        pdf.line(px+dx*o,py,px+dx*(o+m),py);pdf.line(px,py+dy*o,px,py+dy*(o+m))});
+      const xm=x0+CW;pdf.setLineDashPattern([1,1],0);
+      pdf.line(xm,y0-o,xm,y0-o-m);pdf.line(xm,yb+o,xm,yb+o+m);pdf.setLineDashPattern([],0);
+    }});
+    await cardApp.saveBlob(pdf.output('blob'),'team-cards-print.pdf');say('mProg','เสร็จแล้ว ✓ พิมพ์ที่ 100% (Actual size) ตัดตามเครื่องหมายมุม พับตามเส้นประกลาง')}
+  catch(e){console.error(e);say('mProg','ไม่สำเร็จ: '+e.message)}
+  finally{$('mPdf').disabled=false}
 };
 init();
 </script>
