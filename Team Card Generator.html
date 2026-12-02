@@ -101,6 +101,44 @@ input[type=text]{font-size:16px}
   .login{margin:40px 12px;padding:20px}
 }
 </style>
+<style>
+/* ===== Landing gallery + Pokemon-style card viewer ===== */
+.hero{flex:none;min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px)}
+.stripes{top:54vh;bottom:auto;height:46vh}
+.gal{padding:20px clamp(16px,5vw,64px) 56px}
+.gal-h small{letter-spacing:8px;color:#00d2be;font-weight:700;font-size:16px}
+.gal-h h2{margin:6px 0 0;font-size:clamp(34px,6vw,64px);line-height:1;font-style:italic;font-weight:800;text-transform:uppercase;color:#e8eaec}
+.gal-h p{margin:12px 0 26px;color:#aeb3b8;font:14px/1.6 "Noto Sans Thai",sans-serif;max-width:560px}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,220px));gap:clamp(14px,2.4vw,28px);justify-content:start;perspective:900px}
+.gc{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s;border-radius:14px}
+.gc:hover,.gc:focus-visible{transform:translateY(-8px) rotateX(4deg) scale(1.03);filter:drop-shadow(0 14px 18px rgba(0,210,190,.28))}
+.gc:focus-visible{outline:2px solid #00d2be;outline-offset:4px}
+.gcw{position:relative;width:100%;aspect-ratio:540/856;border-radius:10px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.gcw .card,.pk-face .card{position:absolute;left:0;top:0;box-shadow:none;pointer-events:none}
+.gcw:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%)}
+/* viewer */
+.pk-ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:radial-gradient(circle at 50% 40%,rgba(28,34,36,.985),rgba(4,6,7,.995));touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.pk-x,.pk-nav{all:unset;box-sizing:border-box;position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.08);color:#e8eaec;font:26px/46px sans-serif;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}
+.pk-x:hover,.pk-nav:hover{background:#00d2be;color:#05100f}
+.pk-x:focus-visible,.pk-nav:focus-visible{outline:2px solid #00d2be;outline-offset:3px}
+.pk-x{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:18px}
+.pk-nav{top:50%;margin-top:-23px}.pk-prev{left:max(10px,env(safe-area-inset-left))}.pk-next{right:max(10px,env(safe-area-inset-right))}
+.pk-stage{position:relative;perspective:900px;touch-action:none;cursor:grab}
+.pk-stage.pop{animation:pkpop .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pkpop{from{transform:scale(.6) rotateY(-100deg);opacity:0}to{transform:none;opacity:1}}
+.pk-tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s ease-out}
+.pk-flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(var(--fl,0deg));transition:transform .8s cubic-bezier(.2,.9,.3,1.1)}
+.pk-face{position:absolute;inset:0;border-radius:calc(30px*var(--s,1));overflow:hidden;isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 40px rgba(0,210,190,.18)}
+.pk-back{transform:rotateY(180deg)}
+.pk-holo,.pk-glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.pk-holo{mix-blend-mode:color-dodge;opacity:calc(.1 + var(--o,0)*.3);background:repeating-linear-gradient(115deg,#ff5fd2 0%,#ffe36e 10%,#5fffc4 20%,#5fc4ff 30%,#b45fff 40%,#ff5fd2 50%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%)}
+.pk-holo:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#fff 0 1px,transparent 1.6px);background-size:22px 22px,37px 37px;background-position:0 0,11px 17px;mix-blend-mode:overlay;opacity:.7;-webkit-mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,transparent 60%);mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,transparent 60%)}
+.pk-glare{mix-blend-mode:screen;opacity:.4;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55) 0,rgba(0,210,190,.22) 28%,transparent 55%)}
+.pk-cap{color:#e8eaec;text-align:center;letter-spacing:4px;font-weight:700;font-size:18px;min-height:24px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-cap small{display:block;color:#6e747a;letter-spacing:2px;font:12px "Noto Sans Thai",sans-serif;margin-top:4px}
+@media(max-width:600px){.gal-h small{letter-spacing:4px}.pk-nav{width:40px;height:40px;font-size:22px;line-height:40px;margin-top:-20px;background:rgba(0,0,0,.35)}}
+@media(prefers-reduced-motion:reduce){.pk-stage.pop{animation:none}.pk-flip{transition-duration:.01s}.gc{transition:none}}
+</style>
 </head>
 <body style="margin:0">
 <section class="land" id="land">
@@ -112,8 +150,22 @@ input[type=text]{font-size:16px}
     <p>สร้างบัตรสมาชิกทีมสไตล์ Collector Card ของคุณเอง ใส่รูป ชื่อ ตำแหน่ง และรหัสพนักงาน พร้อม Barcode และ QR Code ในไม่กี่วินาที</p>
     <div><a class="cta" id="cta"><span>Create Your Team Card</span></a></div>
   </div>
+  <section class="gal hidden" id="gal">
+    <div class="gal-h"><small>COLLECTOR CARDS</small><h2>Team Gallery</h2><p>แตะการ์ดเพื่อดูแบบเต็ม ขยับเมาส์หรือลากนิ้วเพื่อดูเอฟเฟกต์โฮโลแกรม แตะที่การ์ดอีกครั้งเพื่อพลิกดูด้านหลัง</p></div>
+    <div class="gal-grid" id="galGrid"></div>
+  </section>
   <div class="disc">โปรเจกต์ของแฟนคลับ ไม่ใช่เว็บไซต์ทางการ และไม่เกี่ยวข้องกับทีมหรือแบรนด์ใดๆ · <a href="#manager" style="color:#6e747a">Manager</a></div>
 </section>
+<div class="pk-ov hidden" id="pkOv" role="dialog" aria-modal="true" aria-label="Card viewer">
+  <button class="pk-x" id="pkX" aria-label="Close">✕</button>
+  <button class="pk-nav pk-prev" id="pkPrev" aria-label="Previous card">‹</button>
+  <button class="pk-nav pk-next" id="pkNext" aria-label="Next card">›</button>
+  <div class="pk-stage" id="pkStage"><div class="pk-tilt"><div class="pk-flip" id="pkFlip">
+    <div class="pk-face pk-front" id="pkF"><div class="pk-holo"></div><div class="pk-glare"></div></div>
+    <div class="pk-face pk-back" id="pkB"><div class="pk-holo"></div><div class="pk-glare"></div></div>
+  </div></div></div>
+  <div class="pk-cap" id="pkCap"></div>
+</div>
 <div class="app hidden" id="appv">
   <aside class="panel">
     <a href="#" id="home" style="font-size:13px;color:var(--mut);text-decoration:none">← หน้าหลัก</a><h1 style="margin-top:8px">Team Card Generator</h1>
@@ -341,7 +393,7 @@ async function init(){
   try{
     const [app,fs,au]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-firestore.js'),import(U+'firebase-auth.js')]);
     fb={...fs,...au};const a=app.initializeApp(FIREBASE_CONFIG);db=fb.getFirestore(a);auth=fb.getAuth(a);
-    fb.onAuthStateChanged(auth,onUser);
+    fb.onAuthStateChanged(auth,onUser);loadGallery();
   }catch(e){console.error(e);say('saveMsg','โหลด Firebase ไม่สำเร็จ');say('mMsg','โหลด Firebase ไม่สำเร็จ')}
 }
 /* ---------- Save ---------- */
@@ -351,7 +403,7 @@ $('save').onclick=async()=>{
   if(!d.name||!d.eid){say('saveMsg','กรุณากรอกชื่อและรหัสพนักงาน');return}
   if(JSON.stringify(d).length>900000){say('saveMsg','รูปใหญ่เกินไป กรุณาใช้รูปที่เล็กลง');return}
   $('save').disabled=true;say('saveMsg','กำลังบันทึก…');
-  try{await fb.addDoc(fb.collection(db,'cards'),{...d,createdAt:fb.serverTimestamp()});say('saveMsg','✓ บันทึกแล้ว')}
+  try{await fb.addDoc(fb.collection(db,'cards'),{...d,createdAt:fb.serverTimestamp()});say('saveMsg','✓ บันทึกแล้ว');galDirty=true}
   catch(e){console.error(e);say('saveMsg','บันทึกไม่สำเร็จ: '+(e.code||e.message))}
   finally{$('save').disabled=false}
 };
@@ -384,7 +436,7 @@ $('mBody').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;const r=rows[+b.dataset.i],a=b.dataset.a;
   try{
     if(a==='open'){await cardApp.applyData(r);location.hash='create'}
-    else if(a==='del'){if(confirm('ลบบัตรของ '+r.name+' ?')){await fb.deleteDoc(fb.doc(db,'cards',r.id));await load()}}
+    else if(a==='del'){if(confirm('ลบบัตรของ '+r.name+' ?')){await fb.deleteDoc(fb.doc(db,'cards',r.id));galDirty=true;await load()}}
     else await cardApp.withEditor(async()=>{await cardApp.applyData(r);const id=a==='f'?'front':'back';await cardApp.saveBlob(await cardApp.capture(id),`${safe(r.eid)}-${safe(r.name)}-${id}.png`)});
   }catch(err){console.error(err);alert('ไม่สำเร็จ: '+(err.code||err.message))}
 };
@@ -444,6 +496,102 @@ $('mPdf').onclick=async()=>{
   catch(e){console.error(e);say('mProg','ไม่สำเร็จ: '+e.message)}
   finally{$('mPdf').disabled=false}
 };
+/* ---------- Gallery + Pokemon-style viewer ---------- */
+const gTpl=(()=>{const mk=id=>{const n=$(id).cloneNode(true);n.removeAttribute('style');n.removeAttribute('id');
+  n.querySelectorAll('[id]').forEach(e=>{if(e.id==='m'||e.id==='s')return;e.setAttribute('data-k',e.id);e.removeAttribute('id')});
+  n.querySelectorAll('[data-k=bar],[data-k=qr]').forEach(e=>e.innerHTML='');return n.outerHTML};
+  return{f:mk('front'),b:mk('back')}})();
+let rowsG=[],galDirty=true,galBusy=false,gN=0;
+function gCard(html,r,side){
+  const n=++gN,w=document.createElement('div');
+  w.innerHTML=html.replace(/\bid="(m|s)"/g,'id="$1g'+n+'"').replace(/url\(#(m|s)\)/g,'url(#$1g'+n+')');
+  const c=w.firstElementChild,k=q=>c.querySelector('[data-k='+q+']'),set=(q,t)=>{const e=k(q);if(e)e.textContent=t};
+  const name=up((r.name||'').trim())||'NAME',pos=up((r.pos||'').trim())||'POSITION',id=(r.eid||'').trim()||'0000';
+  const l1=up(r.l1||''),l2=up(r.l2||''),l3=up(r.l3||'');
+  if(side==='f'){
+    set('vName',name);set('vPos',pos);set('vNo','NO. '+id);set('t1',l1);set('t2',l2);set('t3',l3);
+    k('photo').src=r.photo||DEFPHOTO;
+    const bar=k('bar');try{JsBarcode(bar,id,{format:'CODE128',displayValue:false,margin:0,width:2,height:42,lineColor:'#d8dce0',background:'transparent'});
+      bar.setAttribute('width',468);bar.setAttribute('height',42);bar.setAttribute('preserveAspectRatio','none');bar.removeAttribute('style');bar.style.cssText='position:absolute;left:36px;top:788px'}catch(e){}
+  }else{
+    set('b1',l1);set('b2',l2);set('bNo','NO. '+id);
+    if(typeof QRCode!=='undefined'){const q=k('qr');q.innerHTML='';new QRCode(q,{text:(r.qrx||'').trim()||id,width:94,height:94,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M})}
+  }
+  return c;
+}
+function gFit(c,side){ // ต้องเรียกตอนการ์ดแสดงอยู่บนหน้าจอ เพื่อวัดความกว้างข้อความ
+  if(!c||!c.offsetWidth)return;const k=q=>c.querySelector('[data-k='+q+']');
+  if(side==='f'){fit(k('vName'),70,468);fit(k('t1'),44,350);k('t2').style.fontSize=k('t1').style.fontSize}
+  else{fit(k('b1'),50,340);k('b2').style.fontSize=k('b1').style.fontSize}
+}
+function renderGal(){
+  const g=$('galGrid');g.innerHTML='';
+  $('gal').classList.toggle('hidden',!rowsG.length);
+  rowsG.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='gc';b.dataset.i=i;
+    b.setAttribute('aria-label','ดูการ์ดของ '+(r.name||''));const box=document.createElement('div');box.className='gcw';
+    box.appendChild(gCard(gTpl.f,r,'f'));b.appendChild(box);g.appendChild(b)});
+  layoutGal();
+}
+function layoutGal(){
+  const g=$('galGrid'),cell=g.querySelector('.gcw');if(!cell||!cell.clientWidth)return;
+  const s=cell.clientWidth/540;
+  g.querySelectorAll('.card').forEach(c=>{c.style.setProperty('--s',s);gFit(c,'f')});
+}
+if(window.ResizeObserver){let t;new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(layoutGal)}).observe($('galGrid'))}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(layoutGal);
+async function loadGallery(){
+  if(!db||galBusy)return;galBusy=true;
+  try{const s=await fb.getDocs(fb.query(fb.collection(db,'cards'),fb.orderBy('createdAt','desc'),fb.limit(48)));
+    rowsG=s.docs.map(x=>({id:x.id,...x.data()})).filter(r=>r.photo); // แสดงเฉพาะคนที่อัพโหลดรูปแล้ว
+    galDirty=false;renderGal()}
+  catch(e){console.warn('gallery:',e.code||e.message);$('gal').classList.add('hidden')}
+  finally{galBusy=false}
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#create'||location.hash==='#manager')return;
+  if(galDirty)loadGallery();else requestAnimationFrame(layoutGal)});
+/* viewer */
+const pk={ov:$('pkOv'),st:$('pkStage'),fl:$('pkFlip'),i:0,flipped:false,hov:false,raf:0,t0:0,down:null};
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pkScale(){return Math.min(Math.min(innerWidth*.84,440),innerHeight*.72*540/856)/540}
+function pkFx(x,y){x=Math.max(-.1,Math.min(1.1,x));y=Math.max(-.1,Math.min(1.1,y));const st=pk.st.style;
+  st.setProperty('--mx',(x*100)+'%');st.setProperty('--my',(y*100)+'%');
+  st.setProperty('--rx',((.5-y)*26)+'deg');st.setProperty('--ry',((x-.5)*30)+'deg');
+  st.setProperty('--o',Math.min(1,Math.hypot(x-.5,y-.5)*1.6))}
+function pkFlip(to){pk.flipped=to===undefined?!pk.flipped:to;pk.st.style.setProperty('--fl',pk.flipped?'180deg':'0deg')}
+function pkBuild(){
+  const r=rowsG[pk.i],s=pkScale(),st=pk.st;
+  st.style.width=540*s+'px';st.style.height=856*s+'px';st.style.setProperty('--s',s);
+  [['pkF','f'],['pkB','b']].forEach(([id,side])=>{const f=$(id),old=f.querySelector('.card');if(old)old.remove();
+    const c=gCard(side==='f'?gTpl.f:gTpl.b,r,side);c.style.setProperty('--s',s);f.insertBefore(c,f.firstChild);gFit(c,side)});
+  $('pkCap').innerHTML=esc(r.name||'')+'<small>'+esc(r.pos||'')+' · NO. '+esc(r.eid||'')+' &nbsp;·&nbsp; '+(pk.i+1)+' / '+rowsG.length+'</small>';
+}
+function pkLoop(t){
+  if(pk.ov.classList.contains('hidden'))return;
+  if(!pk.hov&&!reduce){const k=(t-pk.t0)/1000;pkFx(.5+.3*Math.sin(k*1.2),.5+.24*Math.cos(k*.95))}
+  pk.raf=requestAnimationFrame(pkLoop)}
+function pkOpen(i){
+  pk.i=(i+rowsG.length)%rowsG.length;pk.ov.classList.remove('hidden');document.body.style.overflow='hidden';
+  pk.fl.style.transition='none';pkFlip(false);void pk.fl.offsetWidth;pk.fl.style.transition='';
+  pkBuild();pk.st.classList.remove('pop');void pk.st.offsetWidth;pk.st.classList.add('pop');
+  pk.t0=performance.now();cancelAnimationFrame(pk.raf);pk.raf=requestAnimationFrame(pkLoop);$('pkX').focus({preventScroll:true})}
+function pkClose(){pk.ov.classList.add('hidden');document.body.style.overflow='';cancelAnimationFrame(pk.raf)}
+function pkGo(d){pk.i=(pk.i+d+rowsG.length)%rowsG.length;pkFlip(false);pkBuild();pk.st.classList.remove('pop');void pk.st.offsetWidth;pk.st.classList.add('pop')}
+$('galGrid').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)pkOpen(+b.dataset.i)});
+$('pkX').onclick=pkClose;$('pkPrev').onclick=e=>{e.stopPropagation();pkGo(-1)};$('pkNext').onclick=e=>{e.stopPropagation();pkGo(1)};
+pk.ov.addEventListener('pointerdown',e=>{if(e.target===pk.ov||e.target.closest('#pkStage')){pk.hov=true;pk.down={x:e.clientX,y:e.clientY,t:performance.now(),onCard:!!e.target.closest('#pkStage')};}});
+pk.ov.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'&&!pk.down)return;
+  pk.hov=true;const r=pk.st.getBoundingClientRect();pkFx((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
+pk.ov.addEventListener('pointerup',e=>{const d=pk.down;pk.down=null;
+  if(d&&d.onCard&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<500)pkFlip();
+  else if(d&&!d.onCard&&e.target===pk.ov&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)pkClose();
+  if(e.pointerType==='touch')pk.hov=false});
+pk.ov.addEventListener('pointercancel',()=>{pk.down=null;pk.hov=false});
+pk.ov.addEventListener('pointerleave',()=>{pk.hov=false});
+document.addEventListener('keydown',e=>{if(pk.ov.classList.contains('hidden'))return;
+  if(e.key==='Escape')pkClose();else if(e.key==='ArrowLeft')pkGo(-1);else if(e.key==='ArrowRight')pkGo(1);
+  else if((e.key===' '||e.key==='Enter')&&document.activeElement===document.body)pkFlip()});
+window.addEventListener('resize',()=>{if(!pk.ov.classList.contains('hidden'))pkBuild()});
 init();
 </script>
 <style media="print">.panel{display:none}.app{display:block;padding:0}.stage{gap:0}.wrap{page-break-after:always}body{background:#fff}.card{box-shadow:none}</style>
