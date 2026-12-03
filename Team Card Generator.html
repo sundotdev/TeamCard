@@ -131,8 +131,9 @@ input[type=text]{font-size:16px}
 .pk-face{position:absolute;inset:0;border-radius:calc(30px*var(--s,1));overflow:hidden;isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 40px rgba(0,210,190,.18)}
 .pk-back{transform:rotateY(180deg)}
 .pk-holo,.pk-glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
-.pk-holo{mix-blend-mode:color-dodge;opacity:calc(.1 + var(--o,0)*.3);background:repeating-linear-gradient(115deg,#ff5fd2 0%,#ffe36e 10%,#5fffc4 20%,#5fc4ff 30%,#b45fff 40%,#ff5fd2 50%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%)}
-.pk-holo:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#fff 0 1px,transparent 1.6px);background-size:22px 22px,37px 37px;background-position:0 0,11px 17px;mix-blend-mode:overlay;opacity:.7;-webkit-mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,transparent 60%);mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,transparent 60%)}
+.pk-holo{mix-blend-mode:screen;opacity:calc(.45 + var(--o,0)*.55);background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.28) 44%,rgba(255,255,255,.1) 52%,transparent 64%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%)}
+.pk-holo:after{content:none}
+.pk-glare{mix-blend-mode:screen;opacity:.5;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45) 0,rgba(255,255,255,.12) 30%,transparent 55%)}
 .pk-glare{mix-blend-mode:screen;opacity:.4;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55) 0,rgba(0,210,190,.22) 28%,transparent 55%)}
 .pk-cap{color:#e8eaec;text-align:center;letter-spacing:4px;font-weight:700;font-size:18px;min-height:24px;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-cap small{display:block;color:#6e747a;letter-spacing:2px;font:12px "Noto Sans Thai",sans-serif;margin-top:4px}
