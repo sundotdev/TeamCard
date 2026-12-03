@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Card Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="margin:0">
+<section class="land" id="land">
+  <div class="nav"><b>F1 TEAM · FAN EDITION</b></div>
+  <svg class="stripes" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,330 1440,120 1440,190 0,400" fill="#00d2be"/><polygon points="0,420 1440,210 1440,225 0,435" fill="#c9cdd1" opacity=".85"/><polygon points="0,450 1440,240 1440,250 0,460" fill="#00d2be" opacity=".5"/><polyline fill="none" stroke="#00d2be" stroke-width="3" points="0,90 160,70 280,20 420,45 560,0 700,70 820,55 960,10 1100,80 1240,30 1440,50" opacity=".6"/></svg>
+  <div class="hero">
+    <small>FORMULA ONE · TEAM MEMBER</small>
+    <h1>Mercedes-AMG<em>Petronas</em></h1>
+    <p>สร้างบัตรสมาชิกทีมสไตล์ Collector Card ของคุณเอง ใส่รูป ชื่อ ตำแหน่ง และรหัสพนักงาน พร้อม Barcode และ QR Code ในไม่กี่วินาที</p>
+    <div><a class="cta" id="cta"><span>Create Your Team Card</span></a></div>
+  </div>
+  <section class="gal hidden" id="gal">
+    <div class="gal-h"><small>COLLECTOR CARDS</small><h2>Team Gallery</h2><p>แตะการ์ดเพื่อดูแบบเต็ม ขยับเมาส์ ลากนิ้ว หรือเอียงมือถือเพื่อดูเอฟเฟกต์โฮโลแกรม แตะที่การ์ดอีกครั้งเพื่อพลิกดูด้านหลัง</p></div>
+    <div class="gal-grid" id="galGrid"></div>
+  </section>
+  <div class="disc">โปรเจกต์ของแฟนคลับ ไม่ใช่เว็บไซต์ทางการ และไม่เกี่ยวข้องกับทีมหรือแบรนด์ใดๆ · <a href="#manager" style="color:#6e747a">Manager</a></div>
+</section>
+
+<div class="pk-ov hidden" id="pkOv" role="dialog" aria-modal="true" aria-label="Card viewer">
+  <button class="pk-x" id="pkX" aria-label="Close">✕</button>
+  <button class="pk-nav pk-prev" id="pkPrev" aria-label="Previous card">‹</button>
+  <button class="pk-nav pk-next" id="pkNext" aria-label="Next card">›</button>
+  <div class="pk-stage" id="pkStage"><div class="pk-tilt"><div class="pk-flip" id="pkFlip">
+    <div class="pk-face pk-front" id="pkF"><div class="pk-holo"></div><div class="pk-glare"></div></div>
+    <div class="pk-face pk-back" id="pkB"><div class="pk-holo"></div><div class="pk-glare"></div></div>
+  </div></div></div>
+  <div class="pk-cap" id="pkCap"></div>
+  <div class="pk-act">
+    <button id="pkDl">⬇ โหลด PNG</button>
+    <button id="pkShare">↗ แชร์</button>
+    <button id="pkLink">🔗 คัดลอกลิงก์</button>
+  </div>
+</div>
+
+<div class="app hidden" id="appv">
+  <aside class="panel">
+    <a href="#" id="home" style="font-size:13px;color:var(--mut);text-decoration:none">← หน้าหลัก</a><h1 style="margin-top:8px">Team Card Generator</h1>
+    <label>รูปภาพ</label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button class="btn" id="pick">เลือกรูป…</button>
+    <details class="ai" style="margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+      <summary style="cursor:pointer;font-weight:600">✨ สร้างรูปนักแข่งด้วย ChatGPT</summary>
+      <ol style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--mut)">
+        <li>กดคัดลอก Prompt</li>
+        <li>เปิด ChatGPT แล้ว Login (บัญชีของคุณเอง)</li>
+        <li>แนบรูปถ่ายของคุณ แล้ววาง Prompt ส่ง</li>
+        <li>ดาวน์โหลดภาพที่ได้ แล้วกด “เลือกรูป…” ด้านบนเพื่อใส่ในการ์ด</li>
+      </ol>
+      <button class="btn" id="aiCopy">1) คัดลอก Prompt</button>
+      <button class="btn" id="aiOpen">2) เปิด ChatGPT ↗</button>
+      <div class="hint" id="aiMsg">ภาพจาก AI อาจไม่เหมือนต้นฉบับ 100% กด Gen ใหม่ได้ถ้าไม่พอใจ</div>
+    </details>
+    <label for="name">ชื่อ (Name)</label>
+    <input type="text" id="name" value="S.BUNDIT" maxlength="20">
+    <label for="pos">ตำแหน่ง (Position)</label>
+    <input type="text" id="pos" value="PROGRAMMER" maxlength="24">
+    <label for="eid">รหัสพนักงาน (Employee ID)</label>
+    <input type="text" id="eid" value="0447" maxlength="20">
+    <div class="hint">Barcode (Code 128) และ QR Code สร้างจากรหัสนี้อัตโนมัติ</div>
+    <label for="qrx">ข้อความใน QR (ว่าง = ใช้รหัสพนักงาน)</label>
+    <input type="text" id="qrx" placeholder="เช่น https://… หรือ ชื่อ|ตำแหน่ง|รหัส">
+    <label for="l1">หัวการ์ด 2 บรรทัด / Subtitle</label>
+    <input type="text" id="l1" value="MERCEDES-AMG" maxlength="16" style="margin-bottom:6px">
+    <input type="text" id="l2" value="PETRONAS" maxlength="16" style="margin-bottom:6px">
+    <input type="text" id="l3" value="FORMULA ONE TEAM" maxlength="26">
+    <div class="row" style="margin-top:6px">
+      <button class="btn pri" id="dlF">โหลดหน้า Front</button>
+      <button class="btn pri" id="dlB">โหลดหน้า Back</button>
+    </div>
+    <button class="btn pri" id="save" style="margin-top:14px">💾 Save (ส่งข้อมูลให้ Manager)</button>
+    <div class="hint" id="saveMsg"></div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <section class="slot"><h2>Front</h2><div class="wrap">
+      <div class="card" id="front">
+        <div class="abs" style="right:55px;top:555px;white-space:nowrap;font-size:180px;font-weight:800;font-style:italic;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(201,205,209,.22);transform:skewX(-14deg);transform-origin:100% 100%">F1</div>
+        <svg width="540" height="856" viewBox="0 0 540 856" class="abs" style="left:0;top:0" aria-hidden="true">
+          <defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00d2be"/><stop offset="1" stop-color="#00a393"/></linearGradient></defs>
+          <g fill="none" stroke="#00d2be" stroke-width="3" opacity=".55"><path d="M392 36 L430 76 L392 116"/><path d="M416 36 L454 76 L416 116" opacity=".7"/><path d="M440 36 L478 76 L440 116" opacity=".45"/><path d="M464 36 L502 76 L464 116" opacity=".25"/></g>
+          <g stroke="rgba(201,205,209,.12)" stroke-width="1"><path d="M30 300H510M30 340H510M30 380H510M30 420H510M120 290V430M220 290V430M320 290V430M420 290V430"/></g>
+          <polyline fill="none" stroke="#00d2be" stroke-width="3" stroke-linejoin="round" points="30,400 70,390 100,350 140,362 175,322 215,380 250,372 290,334 330,396 370,352 405,340 445,388 480,366 510,372"/>
+          <polyline fill="none" stroke="#c9cdd1" stroke-width="1.5" opacity=".6" points="30,412 80,404 130,418 190,396 250,410 320,392 380,408 450,398 510,404"/>
+          <circle cx="175" cy="322" r="6" fill="#00d2be"/><circle cx="290" cy="334" r="6" fill="#c9cdd1"/>
+          <polygon points="0,500 540,420 540,472 0,552" fill="url(#m)"/>
+          <polygon points="0,566 540,486 540,498 0,578" fill="#c9cdd1" opacity=".85"/>
+          <polygon points="0,592 540,512 540,518 0,598" fill="#00d2be" opacity=".5"/>
+          <g fill="#c9cdd1" opacity=".5" font-family="Barlow Condensed" font-size="13" letter-spacing="2"><text x="30" y="286">SPD 312 KM/H</text><text x="400" y="286">LAP 57 / 57</text><text x="30" y="446">S1 28.4 · S2 31.9 · S3 22.7</text></g>
+        </svg>
+        <div class="abs photo"><img id="photo" alt="Team member portrait" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 282'%3E%3Crect width='216' height='282' fill='%231c2224'/%3E%3Ccircle cx='108' cy='105' r='42' fill='%2337403f'/%3E%3Cpath d='M20 282c0-60 40-95 88-95s88 35 88 95z' fill='%2337403f'/%3E%3C/svg%3E"></div>
+        <div class="abs" style="left:36px;top:36px;line-height:1;max-width:350px">
+          <div class="metal line1" id="t1">MERCEDES-AMG</div>
+          <div class="line2" style="color:#00d2be;margin-top:2px" id="t2">PETRONAS</div>
+          <div class="metal" style="font-size:19px;font-weight:700;letter-spacing:5px;margin-top:12px;white-space:nowrap" id="t3">FORMULA ONE TEAM</div>
+        </div>
+        <div class="abs" style="left:36px;top:624px;background:#00d2be;color:#05100f;font-size:20px;font-weight:700;letter-spacing:6px;padding:4px 16px;transform:skewX(-14deg)"><span style="display:inline-block;transform:skewX(14deg)">TEAM MEMBER</span></div>
+        <div class="abs metal" id="vName" style="left:36px;top:664px;width:468px;font-size:70px;font-weight:800;font-style:italic;line-height:1;white-space:nowrap">S.BUNDIT</div>
+        <div class="abs" id="vPos" style="left:36px;top:742px;max-width:300px;white-space:nowrap;font-size:22px;font-weight:700;letter-spacing:5px;color:#c9cdd1">PROGRAMMER</div>
+        <div class="abs" id="vNo" style="right:36px;top:742px;font-size:22px;font-weight:700;letter-spacing:4px;color:#00d2be;white-space:nowrap">NO. 0447</div>
+        <svg id="bar" class="abs" style="left:36px;top:788px" width="468" height="42"></svg>
+      </div>
+    </div></section>
+
+    <section class="slot"><h2>Back</h2><div class="wrap">
+      <div class="card" id="back">
+        <svg width="540" height="856" viewBox="0 0 540 856" class="abs" style="left:0;top:0" aria-hidden="true">
+          <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#8d949b"/><stop offset="1" stop-color="#3a3f44"/></linearGradient></defs>
+          <g transform="translate(0,-40)" id="gshape">
+            <g fill="url(#s)"><polygon points="270,100 236,420 304,420"/><polygon points="530,550 270,361 236,419"/><polygon points="10,550 304,419 270,361"/></g>
+            <g fill="none" stroke="#00d2be" stroke-width="2.5"><polygon points="270,70 224,432 316,432" opacity=".7"/><polygon points="270,361 548,580 232,432" opacity=".35"/></g>
+          </g>
+          <g stroke="rgba(201,205,209,.14)" stroke-width="1"><path d="M30 560H510M30 600H510M30 640H510M110 550V650M210 550V650M310 550V650M410 550V650"/></g>
+          <polyline fill="none" stroke="#00d2be" stroke-width="3" stroke-linejoin="round" points="30,630 80,612 120,590 170,618 220,574 270,610 320,586 370,626 420,596 470,606 510,592"/>
+          <polyline fill="none" stroke="#c9cdd1" stroke-width="1.5" opacity=".55" points="30,640 90,632 150,646 220,626 290,640 360,622 430,638 510,630"/>
+          <polygon points="0,742 540,672 540,684 0,754" fill="#00d2be"/>
+          <polygon points="0,760 540,690 540,696 0,766" fill="#c9cdd1" opacity=".8"/>
+          <g fill="none" stroke="#00d2be" stroke-width="3" opacity=".55"><path d="M392 36 L430 76 L392 116"/><path d="M416 36 L454 76 L416 116" opacity=".7"/><path d="M440 36 L478 76 L440 116" opacity=".45"/></g>
+        </svg>
+        <div class="abs" style="left:36px;top:40px;line-height:1">
+          <div class="metal" id="b1" style="font-size:50px;font-weight:800;font-style:italic;white-space:nowrap">MERCEDES-AMG</div>
+          <div style="font-size:50px;font-weight:800;font-style:italic;color:#00d2be;margin-top:2px" id="b2">PETRONAS</div>
+        </div>
+        <div class="abs" id="qrbox" style="left:36px;top:720px;width:104px;height:104px;background:#fff;padding:5px;border-radius:6px"><div id="qr" style="width:94px;height:94px"></div></div>
+        <div class="abs" id="bNo" style="left:164px;top:772px;width:340px;text-align:right;font-size:22px;white-space:nowrap;font-weight:700;letter-spacing:4px;color:#00d2be">NO. 0447</div>
+        <div class="abs metal" style="left:150px;top:804px;width:354px;text-align:right;font-size:16px;font-weight:700;letter-spacing:2px;white-space:nowrap">PERFORMANCE • PRECISION</div>
+      </div>
+    </div></section>
+  </main>
+</div>
+
+<div class="mgr hidden" id="mgr"><div class="in">
+  <a href="#" id="mhome" style="font-size:13px;color:var(--mut);text-decoration:none">← หน้าหลัก</a>
+  <div class="login" id="mLogin">
+    <h1>Manager</h1>
+    <div class="hint" style="margin:0 0 16px">เข้าสู่ระบบด้วยบัญชี Google ของผู้ดูแล</div>
+    <button class="btn pri" id="gIn">Sign in with Google</button>
+    <div class="hint" id="mMsg"></div>
+  </div>
+  <div id="mMain" class="hidden">
+    <div class="bar">
+      <h1>Manager · <span id="mCount">0</span> บัตร</h1>
+      <span class="hint" id="mUser"></span>
+      <button class="btn" id="mRef">รีเฟรช</button>
+      <button class="btn" id="mCsv">Export CSV</button>
+      <button class="btn" id="mJson">Export JSON</button>
+      <button class="btn pri" id="mZip">Export ZIP (PNG ทุกใบ)</button>
+      <button class="btn pri" id="mPdf">Export PDF (พิมพ์ตัด หน้า-หลังติดกัน)</button>
+      <button class="btn" id="gOut">Sign out</button>
+    </div>
+    <div class="hint" id="mProg" style="margin-bottom:10px"></div>
+    <div class="tbl"><table><thead><tr><th>#</th><th>รูป</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>รหัส</th><th>บันทึกเมื่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="mBody"></tbody></table></div>
+  </div>
+</div></div>
+
+<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module" src="firebase.js"></script>
+</body>
+</html>
